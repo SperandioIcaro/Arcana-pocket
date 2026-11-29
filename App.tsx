@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -10,6 +10,8 @@ import AnimatedSplash from './src/components/AnimatedSplash';
 import UpdateNotice from './src/components/UpdateNotice';
 import WhatsNew from './src/components/WhatsNew';
 import HomeScreen from './src/screens/HomeScreen';
+import AboutScreen from './src/screens/AboutScreen';
+import { setupUpdateNotifications } from './src/services/updateNotifications';
 import MenuButton from './src/components/MenuButton';
 import CardsScreen from './src/screens/CardsScreen';
 import CardDetailScreen from './src/screens/CardDetailScreen';
@@ -64,6 +66,11 @@ export default function App() {
   const [showSplash, setShowSplash] = useState(true);
   const [whatsNewDone, setWhatsNewDone] = useState(false);
   const onWhatsNewDone = useCallback(() => setWhatsNewDone(true), []);
+
+  // depois das novidades: pede a permissão de notificação (só na primeira vez) e agenda a verificação
+  useEffect(() => {
+    if (whatsNewDone) setupUpdateNotifications();
+  }, [whatsNewDone]);
   const hideNativeSplash = useCallback(() => { SplashScreen.hideAsync().catch(() => {}); }, []);
   const finish = useCallback(() => setShowSplash(false), []);
 
@@ -87,6 +94,7 @@ export default function App() {
         >
           <Stack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
           <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
+          <Stack.Screen name="About" component={AboutScreen} options={{ title: 'Sobre o app' }} />
           <Stack.Screen name="CardDetail" component={CardDetailScreen} options={{ title: 'Carta' }} />
           <Stack.Screen name="SpreadDetail" component={SpreadDetailScreen} options={{ title: 'Tiragem' }} />
         </Stack.Navigator>

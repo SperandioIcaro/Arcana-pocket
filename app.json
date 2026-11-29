@@ -2,7 +2,7 @@
   "expo": {
     "name": "Arcana Pocket",
     "slug": "tarot-guia",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -17,7 +17,10 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/adaptive-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "POST_NOTIFICATIONS"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -30,6 +33,14 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 240,
           "backgroundColor": "#171226"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#E9B44C",
+          "defaultChannel": "atualizacoes"
         }
       ]
     ],

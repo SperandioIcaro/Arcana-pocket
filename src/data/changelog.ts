@@ -8,6 +8,14 @@ export interface ChangelogEntry {
 // o popup de novidades mostra o que mudou na primeira vez que o app abre depois de atualizar.
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.2',
+    title: 'Notificações e página Sobre',
+    items: [
+      'Notificação quando existe uma versão nova no GitHub (você pode ligar ou desligar em Sobre)',
+      'Página Sobre, aberta pelo botão flutuante no fim do menu: versão, detalhes do app, desenvolvimento, licença e créditos',
+    ],
+  },
+  {
     version: '1.1.1',
     title: 'Menu novo e muito mais conteúdo',
     items: [

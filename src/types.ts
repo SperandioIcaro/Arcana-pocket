@@ -42,6 +42,7 @@ export type TabName = 'Cartas' | 'Tiragens' | 'Quiz' | 'Pessoal' | 'Guia';
 
 export type RootStackParamList = {
   Home: undefined;
+  About: undefined;
   Tabs: { screen?: TabName } | undefined;
   CardDetail: { cardId: string };
   SpreadDetail: { spreadId: string };

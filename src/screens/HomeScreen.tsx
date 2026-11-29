@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -48,10 +49,12 @@ export default function HomeScreen() {
     SECTIONS.map(() => ({ dx: new Animated.Value(0), dy: new Animated.Value(0) }))
   ).current;
   const pulse = useRef(new Animated.Value(0)).current;
+  const aboutY = useRef(new Animated.Value(0)).current; // o botão Sobre também flutua
 
   useEffect(() => {
     if (!focused) return;
     const anims = [
+      drift(aboutY, 3, 4400, 700),
       ...SECTIONS.flatMap((s, i) => [
         drift(motion[i].dx, s.amp, s.durX, i * 350),
         drift(motion[i].dy, s.amp, s.durY, i * 500),
@@ -66,11 +69,11 @@ export default function HomeScreen() {
     ];
     anims.forEach((a) => a.start());
     return () => anims.forEach((a) => a.stop());
-  }, [focused, motion, pulse]);
+  }, [focused, motion, pulse, aboutY]);
 
   // geometria: centro e raio da mandala dentro da área livre da tela
   const headerH = insets.top + 118;
-  const footerH = insets.bottom + 56;
+  const footerH = insets.bottom + 100; // espaço para a frase e para o botão Sobre
   const areaH = height - headerH - footerH;
   const size = Math.round(Math.min(92, width * 0.23)); // diâmetro dos círculos
   const R = Math.max(90, Math.min(width * 0.34, areaH / 2 - size / 2 - 22));
@@ -191,7 +194,22 @@ export default function HomeScreen() {
         );
       })}
 
-      <Text style={[styles.hint, { bottom: insets.bottom + 20 }]}>Escolha uma carta para entrar</Text>
+      <Text style={[styles.hint, { bottom: insets.bottom + 68 }]}>Escolha uma carta para entrar</Text>
+
+      <Animated.View
+        pointerEvents="box-none"
+        style={[styles.aboutWrap, { bottom: insets.bottom + 14, transform: [{ translateY: aboutY }] }]}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Sobre o app"
+          onPress={() => nav.navigate('About')}
+          style={({ pressed }) => [styles.about, pressed && { opacity: 0.7 }]}
+        >
+          <Ionicons name="information-circle-outline" size={18} color={colors.muted} />
+          <Text style={styles.aboutText}>Sobre o app</Text>
+        </Pressable>
+      </Animated.View>
     </View>
   );
 }
@@ -214,5 +232,8 @@ const styles = StyleSheet.create({
   node: { position: 'absolute', alignItems: 'center' },
   circle: { overflow: 'hidden', borderWidth: 2, borderColor: colors.saffron, backgroundColor: colors.surface },
   label: { color: colors.text, fontSize: 13, fontWeight: '600', marginTop: 6 },
+  aboutWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  about: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 18, paddingVertical: 12, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  aboutText: { color: colors.muted, fontSize: 13, fontWeight: '600' },
   hint: { position: 'absolute', left: 0, right: 0, textAlign: 'center', color: colors.muted, fontSize: 13 },
 });
