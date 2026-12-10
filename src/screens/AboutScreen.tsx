@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
-import { DEVELOPER, LICENSE_URL, PROFILE_URL, RELEASES_URL, REPO_URL } from '../config';
+import { DEVELOPER, IS_PLAY, LICENSE_URL, PROFILE_URL, RELEASES_URL, REPO_URL } from '../config';
 import { SPREADS } from '../data/spreads';
 import {
   disableUpdateNotifications,
@@ -38,6 +38,7 @@ export default function AboutScreen() {
   const [notify, setNotify] = useState<boolean | null>(null);
 
   useEffect(() => {
+    if (IS_PLAY) return;
     isUpdateNotificationsEnabled().then(setNotify).catch(() => setNotify(false));
   }, []);
 
@@ -99,6 +100,8 @@ export default function AboutScreen() {
         ))}
       </View>
 
+      {!IS_PLAY && (
+      <>
       <Text style={styles.heading}>Atualizações</Text>
       <View style={styles.card}>
         <View style={styles.switchRow}>
@@ -119,19 +122,23 @@ export default function AboutScreen() {
           />
         </View>
       </View>
+      </>
+      )}
 
       <Text style={styles.heading}>Desenvolvimento</Text>
       <View style={styles.card}>
         <Text style={styles.body}>
-          Feito de forma independente por {DEVELOPER}, com React Native, Expo e TypeScript. As versões são publicadas
-          no GitHub.
+          Feito de forma independente por {DEVELOPER}, com React Native, Expo e TypeScript.
+          {IS_PLAY ? '' : ' As versões são publicadas no GitHub.'}
         </Text>
         <Text style={[styles.body, { marginTop: 10 }]}>
           O código é aberto e está sob a licença GPL-3.0: você pode estudar, modificar e compartilhar, mantendo a mesma
           licença.
         </Text>
         <LinkRow icon="logo-github" label="Código-fonte e licença" onPress={() => open(LICENSE_URL)} />
-        <LinkRow icon="cloud-download-outline" label="Versões publicadas" onPress={() => open(RELEASES_URL)} />
+        {!IS_PLAY && (
+          <LinkRow icon="cloud-download-outline" label="Versões publicadas" onPress={() => open(RELEASES_URL)} />
+        )}
         <LinkRow icon="person-outline" label="Perfil do desenvolvedor" onPress={() => open(PROFILE_URL)} />
         <LinkRow icon="folder-open-outline" label="Repositório" onPress={() => open(REPO_URL)} />
       </View>

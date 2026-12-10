@@ -20,6 +20,7 @@ import SpreadDetailScreen from './src/screens/SpreadDetailScreen';
 import QuizScreen from './src/screens/QuizScreen';
 import PersonalArcanaScreen from './src/screens/PersonalArcanaScreen';
 import BasicsScreen from './src/screens/BasicsScreen';
+import { IS_PLAY } from './src/config';
 import { colors } from './src/theme';
 import { RootStackParamList } from './src/types';
 
@@ -67,9 +68,10 @@ export default function App() {
   const [whatsNewDone, setWhatsNewDone] = useState(false);
   const onWhatsNewDone = useCallback(() => setWhatsNewDone(true), []);
 
-  // depois das novidades: pede a permissão de notificação (só na primeira vez) e agenda a verificação
+  // depois das novidades: pede a permissão de notificação (só na primeira vez) e agenda a verificação.
+  // Na versão da Play Store não existe verificação pelo GitHub: quem atualiza é a loja.
   useEffect(() => {
-    if (whatsNewDone) setupUpdateNotifications();
+    if (whatsNewDone && !IS_PLAY) setupUpdateNotifications();
   }, [whatsNewDone]);
   const hideNativeSplash = useCallback(() => { SplashScreen.hideAsync().catch(() => {}); }, []);
   const finish = useCallback(() => setShowSplash(false), []);
@@ -99,9 +101,9 @@ export default function App() {
           <Stack.Screen name="SpreadDetail" component={SpreadDetailScreen} options={{ title: 'Tiragem' }} />
         </Stack.Navigator>
       </NavigationContainer>
-      {/* primeiro as novidades da versão instalada; depois o aviso de versão nova */}
+      {/* primeiro as novidades da versão instalada; depois o aviso de versão nova (só no APK do GitHub) */}
       <WhatsNew onDone={onWhatsNewDone} />
-      {whatsNewDone && <UpdateNotice />}
+      {whatsNewDone && !IS_PLAY && <UpdateNotice />}
     </View>
   );
 }
