@@ -95,7 +95,12 @@ export default function LearnScreen({ navigation }: Props) {
           <Text style={styles.kicker}>Pergunta {index + 1} de {questions.length}</Text>
           <View style={styles.bar}><View style={[styles.barOn, { width: `${((index + 1) / questions.length) * 100}%` }]} /></View>
           <Text style={styles.title}>{q.prompt}</Text>
-          {q.kind === 'imagem' && <CardImage key={q.card.id} uri={q.card.image} style={styles.image} />}
+          {q.kind === 'imagem' && (
+            // a moldura corta o rodapé, onde a carta traz o próprio nome em inglês
+            <View style={styles.frame}>
+              <CardImage key={q.card.id} uri={q.card.image} style={styles.image} />
+            </View>
+          )}
           {!!q.clue && <Text style={styles.clue}>{q.clue}</Text>}
 
           {q.options.map((o, i) => {
@@ -162,7 +167,7 @@ export default function LearnScreen({ navigation }: Props) {
           <Pressable accessibilityRole="button" onPress={() => start(filter)} style={styles.button}>
             <Text style={styles.buttonText}>Jogar de novo</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => setQuestions([])} style={styles.linkBox}>
+          <Pressable accessibilityRole="button" onPress={() => { setQuestions([]); top(); }} style={styles.linkBox}>
             <Text style={styles.link}>Escolher outras cartas</Text>
           </Pressable>
         </>
@@ -179,7 +184,8 @@ const styles = StyleSheet.create({
   kicker: { color: colors.rose, fontSize: 13, fontWeight: '600', marginTop: 4 },
   bar: { height: 4, borderRadius: 2, backgroundColor: colors.surface2, marginTop: 10, overflow: 'hidden' },
   barOn: { height: 4, backgroundColor: colors.saffron },
-  image: { width: 150, height: 259, borderRadius: radius.sm, alignSelf: 'center', marginBottom: 16 },
+  frame: { width: 150, height: 228, borderRadius: radius.sm, overflow: 'hidden', alignSelf: 'center', marginBottom: 16 },
+  image: { width: 150, height: 259 },
   clue: { color: colors.saffron, fontSize: 17, lineHeight: 25, marginBottom: 16 },
   opt: { backgroundColor: colors.surface, padding: 16, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: 10 },
   answer: { flexDirection: 'row', alignItems: 'center', gap: 12 },

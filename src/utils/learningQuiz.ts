@@ -72,7 +72,7 @@ function makeQuestion(card: TarotCard, all: TarotCard[], kind: QuestionKind, rnd
   if (kind === 'posicao') {
     return {
       kind, card, reversed,
-      prompt: `Em que posição ${card.name} fala disto?`,
+      prompt: `${card.name}: de qual posição são estas palavras?`,
       clue: sideOf(card, reversed).keywords.join(' · '),
       options: ['Normal', 'Invertida'],
       answer: reversed ? 1 : 0,
@@ -95,7 +95,7 @@ function makeQuestion(card: TarotCard, all: TarotCard[], kind: QuestionKind, rnd
   }
   return {
     kind, card, reversed,
-    prompt: `O que ${card.name}${suffix} quer dizer?`,
+    prompt: `O que quer dizer ${card.name}${suffix}?`,
     options: cards.map((c) => sideOf(c, reversed).meaning),
     answer,
   };

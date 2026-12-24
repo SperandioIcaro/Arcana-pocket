@@ -16,7 +16,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Cartas em conjunto: escolha 2 ou 3 cartas e veja o que elas dizem juntas',
       'Quiz de aprendizado, com as cartas que você erra voltando mais vezes',
       'Quiz "Qual tiragem fazer?" mais detalhado, com perguntas que mudam conforme as respostas',
-      '9 novas tiragens: Leitura do ex, Método da Âncora, Mandala da Semana, Mensal, Ano novo, Quando vai acontecer?, Novo amor, Vida financeira e Luz e sombra',
+      '9 novas tiragens: Leitura do ex, Método da Âncora, Mandala da semana, Mensal, Ano novo, Quando vai acontecer?, Novo amor, Vida financeira e Luz e sombra',
       'Tempo nas cartas, no topo do Guia: prazos e estações de cada naipe',
       'Correções no salvamento dos arcanos pessoais e no uso com letra grande',
     ],
