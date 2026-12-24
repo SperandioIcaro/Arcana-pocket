@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,6 +7,8 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { LOCAL } from '../data/cardImages';
 import { colors } from '../theme';
 import { RootStackParamList } from '../types';
+import { drift, mul } from '../utils/float';
+import { useReducedMotion } from '../utils/useReducedMotion';
 
 // Frase de apresentação (troque aqui)
 const TAGLINE = 'Estude tarot, carta por carta.';
@@ -22,28 +24,13 @@ const SECTIONS: { tab: Tab; card: string; amp: number; durX: number; durY: numbe
   { tab: 'Guia', card: 'maior-2', amp: 7, durX: 5400, durY: 4300 },
 ];
 
-// multiplica um valor animado por uma constante (tudo continua no driver nativo)
-const mul = (v: Animated.AnimatedInterpolation<number> | Animated.Value, k: number) =>
-  v.interpolate({ inputRange: [0, 1], outputRange: [0, k] });
-
-// Vai até um extremo e depois oscila para sempre entre -amp e +amp.
-// resetBeforeIteration: false é o que evita o "solavanco": sem isso o Animated.loop
-// volta o valor para 0 a cada volta e o círculo dá um pulo.
-function drift(v: Animated.Value, amp: number, duration: number, delay: number) {
-  const to = (value: number, ms: number) =>
-    Animated.timing(v, { toValue: value, duration: ms, easing: Easing.inOut(Easing.sin), useNativeDriver: true });
-  return Animated.sequence([
-    Animated.delay(delay),
-    to(amp, duration / 2),
-    Animated.loop(Animated.sequence([to(-amp, duration), to(amp, duration)]), { resetBeforeIteration: false }),
-  ]);
-}
-
 export default function HomeScreen() {
   const nav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const focused = useIsFocused(); // só anima quando o menu está na tela
+  const reduced = useReducedMotion();
+  const [headerBottom, setHeaderBottom] = useState(0);
 
   const motion = useRef(
     SECTIONS.map(() => ({ dx: new Animated.Value(0), dy: new Animated.Value(0) }))
@@ -52,7 +39,7 @@ export default function HomeScreen() {
   const aboutY = useRef(new Animated.Value(0)).current; // o botão Sobre também flutua
 
   useEffect(() => {
-    if (!focused) return;
+    if (!focused || reduced) return;
     const anims = [
       drift(aboutY, 3, 4400, 700),
       ...SECTIONS.flatMap((s, i) => [
@@ -64,15 +51,16 @@ export default function HomeScreen() {
           Animated.timing(pulse, { toValue: 1, duration: 2600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
           Animated.timing(pulse, { toValue: 0, duration: 2600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
         ]),
-        { resetBeforeIteration: false }
+        { iterations: -1, resetBeforeIteration: false }
       ),
     ];
     anims.forEach((a) => a.start());
     return () => anims.forEach((a) => a.stop());
-  }, [focused, motion, pulse, aboutY]);
+  }, [focused, reduced, motion, pulse, aboutY]);
 
   // geometria: centro e raio da mandala dentro da área livre da tela
-  const headerH = insets.top + 118;
+  // o cabeçalho é medido, porque cresce com a letra grande do sistema
+  const headerH = Math.max(insets.top + 118, headerBottom + 14);
   const footerH = insets.bottom + 100; // espaço para a frase e para o botão Sobre
   const areaH = height - headerH - footerH;
   const size = Math.round(Math.min(92, width * 0.23)); // diâmetro dos círculos
@@ -92,9 +80,12 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.root}>
-      <View style={[styles.header, { paddingTop: insets.top + 28 }]}>
-        <Text style={styles.title}>✦ Arcana Pocket</Text>
-        <Text style={styles.tagline}>{TAGLINE}</Text>
+      <View
+        style={[styles.header, { paddingTop: insets.top + 28 }]}
+        onLayout={(e) => setHeaderBottom(e.nativeEvent.layout.height)}
+      >
+        <Text style={styles.title} maxFontSizeMultiplier={1.15}>✦ Arcana Pocket</Text>
+        <Text style={styles.tagline} maxFontSizeMultiplier={1.3}>{TAGLINE}</Text>
       </View>
 
       <View
@@ -188,13 +179,13 @@ export default function HomeScreen() {
               <View style={[styles.circle, { width: size, height: size, borderRadius: size / 2 }]}>
                 <Animated.Image source={LOCAL[n.card]} style={{ width: size, height: size * 1.7 }} resizeMode="cover" />
               </View>
-              <Text style={styles.label}>{n.tab}</Text>
+              <Text style={styles.label} maxFontSizeMultiplier={1.3}>{n.tab}</Text>
             </Pressable>
           </Animated.View>
         );
       })}
 
-      <Text style={[styles.hint, { bottom: insets.bottom + 68 }]}>Escolha uma carta para entrar</Text>
+      <Text style={[styles.hint, { bottom: insets.bottom + 72 }]} maxFontSizeMultiplier={1.2}>Escolha uma carta para entrar</Text>
 
       <Animated.View
         pointerEvents="box-none"
@@ -207,7 +198,7 @@ export default function HomeScreen() {
           style={({ pressed }) => [styles.about, pressed && { opacity: 0.7 }]}
         >
           <Ionicons name="information-circle-outline" size={18} color={colors.muted} />
-          <Text style={styles.aboutText}>Sobre o app</Text>
+          <Text style={styles.aboutText} maxFontSizeMultiplier={1.3}>Sobre o app</Text>
         </Pressable>
       </Animated.View>
     </View>
@@ -217,7 +208,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   header: { alignItems: 'center', paddingHorizontal: 24 },
-  title: { color: colors.saffron, fontSize: 30, fontWeight: '700', letterSpacing: 0.5 },
+  title: { color: colors.saffron, fontSize: 30, fontWeight: '700', letterSpacing: 0.5, textAlign: 'center' },
   tagline: { color: colors.muted, fontSize: 14, marginTop: 6, textAlign: 'center' },
   ring: { position: 'absolute', borderWidth: 1, borderColor: colors.border, borderStyle: 'dashed' },
   emblem: {
@@ -233,7 +224,7 @@ const styles = StyleSheet.create({
   circle: { overflow: 'hidden', borderWidth: 2, borderColor: colors.saffron, backgroundColor: colors.surface },
   label: { color: colors.text, fontSize: 13, fontWeight: '600', marginTop: 6 },
   aboutWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  about: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 18, paddingVertical: 12, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  about: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 18, minHeight: 48, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   aboutText: { color: colors.muted, fontSize: 13, fontWeight: '600' },
   hint: { position: 'absolute', left: 0, right: 0, textAlign: 'center', color: colors.muted, fontSize: 13 },
 });

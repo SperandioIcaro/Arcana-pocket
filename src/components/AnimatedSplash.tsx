@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { colors } from '../theme';
+import { useReducedMotion } from '../utils/useReducedMotion';
 
 interface Props {
   onReady?: () => void; // a tela já foi desenhada (esconde a splash nativa)
@@ -33,6 +34,7 @@ export default function AnimatedSplash({ onReady, onFinish }: Props) {
   const fadeOut = useRef(new Animated.Value(1)).current;
   const [phrase, setPhrase] = useState(0);
   const { width, height } = useWindowDimensions();
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     const spinAnim = Animated.loop(
@@ -58,7 +60,7 @@ export default function AnimatedSplash({ onReady, onFinish }: Props) {
     progressAnim.start();
     main.start(({ finished }) => { if (finished) onFinish(); });
 
-    const timer = setInterval(() => setPhrase((p) => (p + 1) % PHRASES.length), TOTAL_MS / PHRASES.length);
+    const timer = setInterval(() => setPhrase((p) => Math.min(p + 1, PHRASES.length - 1)), TOTAL_MS / PHRASES.length);
 
     return () => {
       spinAnim.stop(); pulseAnim.stop(); progressAnim.stop(); main.stop();
@@ -72,7 +74,8 @@ export default function AnimatedSplash({ onReady, onFinish }: Props) {
   const cardScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.04] });
   const barWidth = progress.interpolate({ inputRange: [0, 1], outputRange: [0, BAR_WIDTH] });
 
-  const stageTop = height * CENTER_Y - SIZE / 2;
+  // em telas baixas o conjunto sobe, para as estrelas não passarem por cima da frase
+  const stageTop = Math.min(height * CENTER_Y - SIZE / 2, height * 0.92 - 52 - SIZE);
 
   return (
     <Animated.View style={[styles.root, { width, height, opacity: fadeOut }]} onLayout={onReady}>
@@ -85,11 +88,11 @@ export default function AnimatedSplash({ onReady, onFinish }: Props) {
         <Animated.View
           style={[
             styles.glow,
-            { left: (SIZE - 280) / 2, top: (SIZE - 280) / 2, opacity: glowOpacity, transform: [{ scale: glowScale }] },
+            { left: (SIZE - 280) / 2, top: (SIZE - 280) / 2, opacity: glowOpacity, transform: [{ scale: reduced ? 1 : glowScale }] },
           ]}
         />
 
-        <Animated.View style={[styles.orbit, { opacity: reveal, transform: [{ rotate }] }]}>
+        <Animated.View style={[styles.orbit, { opacity: reveal, transform: reduced ? undefined : [{ rotate }] }]}>
           {STARS.map((s, i) => (
             <View
               key={i}
@@ -116,7 +119,7 @@ export default function AnimatedSplash({ onReady, onFinish }: Props) {
             top: (SIZE - 240) / 2,
             width: 240,
             height: 240,
-            transform: [{ scale: cardScale }],
+            transform: [{ scale: reduced ? 1 : cardScale }],
           }}
           resizeMode="contain"
         />

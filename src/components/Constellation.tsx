@@ -5,6 +5,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { ThemeId } from '../data/majorDepth';
 import { colors } from '../theme';
 import { drift, mul } from '../utils/float';
+import { useReducedMotion } from '../utils/useReducedMotion';
 
 export const THEMES: { id: ThemeId; label: string; icon: keyof typeof Ionicons.glyphMap; x: number; y: number }[] = [
   { id: 'geral', label: 'Geral', icon: 'sparkles-outline', x: 0.08, y: 0.55 },
@@ -36,20 +37,21 @@ export default function Constellation({ selected, onSelect }: Props) {
   const { width } = useWindowDimensions();
   const W = Math.min(width - 40, 420);
   const focused = useIsFocused();
+  const reduced = useReducedMotion();
 
   const motion = useRef(
     THEMES.map(() => ({ dx: new Animated.Value(0), dy: new Animated.Value(0) }))
   ).current;
 
   useEffect(() => {
-    if (!focused) return;
+    if (!focused || reduced) return;
     const anims = THEMES.flatMap((_, i) => [
       drift(motion[i].dx, 3.5, 3600 + i * 450, i * 300),
       drift(motion[i].dy, 3.5, 4800 - i * 350, i * 420),
     ]);
     anims.forEach((a) => a.start());
     return () => anims.forEach((a) => a.stop());
-  }, [focused, motion]);
+  }, [focused, reduced, motion]);
 
   const pts = useMemo(
     () => THEMES.map((t) => ({ x: t.x * W, y: 28 + t.y * (HEIGHT - 70) })),
@@ -135,7 +137,7 @@ export default function Constellation({ selected, onSelect }: Props) {
               <View style={[styles.circle, on && styles.circleOn]}>
                 <Ionicons name={t.icon} size={20} color={on ? colors.saffron : colors.muted} />
               </View>
-              <Text style={[styles.label, on && styles.labelOn]}>{t.label}</Text>
+              <Text style={[styles.label, on && styles.labelOn]} maxFontSizeMultiplier={1.2} numberOfLines={1}>{t.label}</Text>
             </Pressable>
           </Animated.View>
         );

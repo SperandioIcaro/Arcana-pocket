@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
+import { IS_PLAY } from '../config';
 import { CHANGELOG, ChangelogEntry } from '../data/changelog';
 import { compareVersions } from '../utils/updateCheck';
 import { colors, radius } from '../theme';
@@ -65,7 +66,7 @@ export default function WhatsNew({ onDone }: Props) {
                 <Text style={styles.version}>
                   Versão {e.version} · {e.title}
                 </Text>
-                {e.items.map((it) => (
+                {[...e.items, ...(IS_PLAY ? [] : e.githubOnly ?? [])].map((it) => (
                   <View key={it} style={styles.row}>
                     <Text style={styles.bullet}>✦</Text>
                     <Text style={styles.item}>{it}</Text>

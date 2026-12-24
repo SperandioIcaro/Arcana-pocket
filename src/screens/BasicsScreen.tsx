@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { colors, radius } from '../theme';
+import { RootStackParamList } from '../types';
 
 const ITEMS: { title: string; text: string }[] = [
   {
@@ -30,7 +33,7 @@ const ITEMS: { title: string; text: string }[] = [
   },
   {
     title: 'Como o cálculo dos Arcanos Pessoais é feito?',
-    text: 'Vida: soma todos os dígitos da data de nascimento. Expressão: converte cada letra do nome completo pela tabela pitagórica (A, J, S = 1; B, K, T = 2; C, L, U = 3; D, M, V = 4; E, N, W = 5; F, O, X = 6; G, P, Y = 7; H, Q, Z = 8; I, R = 9) e soma tudo. Síntese: soma o Arcano de Vida com o de Expressão. Em todos, se o total passar de 22, somam-se os algarismos do resultado até chegar entre 1 e 22. O 22 é O Louco. A numeração é a do Tarot de Marselha (VIII é A Justiça e XI é A Força). Este é um método específico, e outras escolas calculam de outras formas.',
+    text: 'Vida: soma todos os dígitos da data de nascimento. Expressão: converte cada letra do nome completo pela tabela pitagórica (A, J, S = 1; B, K, T = 2; C, L, U = 3; D, M, V = 4; E, N, W = 5; F, O, X = 6; G, P, Y = 7; H, Q, Z = 8; I, R = 9) e soma tudo. Síntese: soma o Arcano de Vida com o de Expressão. Em todos, se o total passar de 22, somam-se os algarismos do resultado até chegar entre 1 e 22. O 22 é O Louco. A numeração é a do Tarot de Marselha (VIII é A Justiça e XI é A Força). As imagens do app são do baralho Rider-Waite-Smith, que troca essas duas: nelas, a Justiça aparece como XI e a Força como VIII. Este é um método específico, e outras escolas calculam de outras formas.',
   },
   {
     title: 'Por onde começar?',
@@ -39,6 +42,7 @@ const ITEMS: { title: string; text: string }[] = [
 ];
 
 export default function BasicsScreen() {
+  const nav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [open, setOpen] = useState<Record<string, boolean>>({});
 
   const toggle = (title: string) => {
@@ -48,6 +52,18 @@ export default function BasicsScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => nav.navigate('Time')}
+        style={({ pressed }) => [styles.featured, pressed && { opacity: 0.75 }]}
+      >
+        <Ionicons name="hourglass-outline" size={26} color={colors.saffron} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.qText}>Tempo nas cartas</Text>
+          <Text style={styles.featuredSub}>Dias, semanas, meses ou anos: como estimar quando algo acontece.</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={colors.saffron} />
+      </Pressable>
       <Text style={styles.intro}>Toque em uma pergunta para ver a resposta.</Text>
       {ITEMS.map((it) => {
         const isOpen = !!open[it.title];
@@ -77,10 +93,12 @@ export default function BasicsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   intro: { color: colors.muted, fontSize: 14, marginBottom: 14 },
+  featured: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface2, padding: 16, borderRadius: radius.md, borderWidth: 1, borderColor: colors.saffron, marginBottom: 20 },
+  featuredSub: { color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 3 },
   item: { marginBottom: 10 },
   question: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, padding: 16, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
   questionOpen: { borderColor: colors.saffron },
-  qText: { flex: 1, color: colors.text, fontSize: 16, fontWeight: '600' },
+  qText: { flexGrow: 1, flexShrink: 1, color: colors.text, fontSize: 16, fontWeight: '600' },
   answer: { backgroundColor: colors.surface2, marginTop: 6, padding: 16, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
   aText: { color: colors.text, fontSize: 15, lineHeight: 24 },
 });

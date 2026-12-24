@@ -20,11 +20,11 @@ Feito com **Expo** e **TypeScript**.
 
 | Aba | O que revela |
 |---|---|
-| **Cartas** | Os 78 arcanos, com busca por nome, palavra-chave ou número (`seis de ouros`, `6, 7 ou 8 de ouro`) e filtro por naipe. Cada carta mostra palavras-chave e significado, na posição **normal** ou **invertida**, com a carta girando entre uma e outra. |
-| **Tiragens** | Oito tiragens, da Carta do Dia à Cruz Celta, com um desenho de como dispor as cartas e o significado de cada posição. |
-| **Qual usar?** | Um breve oráculo de perguntas que indica qual tiragem combina com o seu momento. |
+| **Cartas** | Os 78 arcanos, com busca por nome, palavra-chave ou número (`seis de ouros`, `6, 7 ou 8 de ouro`) e filtro por naipe. Cada carta mostra palavras-chave, significado e leitura por tema, na posição **normal** ou **invertida**. Em **Cartas em conjunto**, você lê 2 ou 3 cartas ao mesmo tempo. |
+| **Tiragens** | 24 tiragens, da Carta do Dia ao Ano novo, com um desenho de como dispor as cartas e o significado de cada posição. |
+| **Quiz** | **Qual tiragem fazer?**, um oráculo de perguntas que indica a tiragem para o seu momento, e o **Quiz de aprendizado**, para treinar as cartas. |
 | **Pessoal** | Os três **Arcanos Pessoais**: Vida, Expressão e Síntese. Os cálculos podem ser **salvos** para você rever depois, os seus e os de quem você quiser. |
-| **Básico** | Fundamentos para iniciantes: invertidas, naipes, cartas da corte e como os Arcanos Pessoais são calculados. |
+| **Guia** | **Tempo nas cartas** (prazos e estações de cada naipe) e fundamentos para iniciantes: invertidas, naipes, cartas da corte e Arcanos Pessoais. |
 
 ---
 
@@ -47,28 +47,14 @@ Quando o total passa de 22, somam-se os algarismos do resultado até cair entre 
 **1. Prepare o terreno**
 
 ```bash
-npx create-expo-app@latest tarot-guia --template blank-typescript
-cd tarot-guia
+git clone https://github.com/SperandioIcaro/Arcana-pocket.git
+cd Arcana-pocket
+npm install
 ```
 
-Copie para dentro da pasta o `App.tsx`, a pasta `src/`, a pasta `assets/` e a pasta `scripts/`.
+As 78 imagens já vêm em `assets/cards/`, em WebP. O script `scripts/download-images.mjs` só é preciso para baixá-las de novo.
 
-**2. Chame os ingredientes**
-
-```bash
-npm install @react-navigation/native @react-navigation/native-stack @react-navigation/bottom-tabs
-npx expo install react-native-screens react-native-safe-area-context @expo/vector-icons expo-status-bar expo-splash-screen @react-native-async-storage/async-storage
-```
-
-**3. Traga as cartas para o aparelho** *(opcional, mas recomendado)*
-
-```bash
-node scripts/download-images.mjs
-```
-
-O script baixa as 78 imagens para `assets/cards/`, o que deixa o app mais rápido e permite usá-lo sem internet. Sem esse passo, as cartas são carregadas da internet.
-
-**4. Abra o portal**
+**2. Abra o portal**
 
 ```bash
 npx expo start -c
@@ -80,23 +66,53 @@ Escaneie o QR code com o app **Expo Go** no celular. Se a rede não permitir a c
 
 ---
 
+## ⚶ As duas versões
+
+O perfil do `eas.json` define de onde o app é distribuído (`EXPO_PUBLIC_DISTRIBUTION`):
+
+| Comando | Versão | Diferenças |
+|---|---|---|
+| `eas build -p android --profile preview` | APK para as Releases do GitHub | sem anúncios, com aviso de versão nova |
+| `eas build -p android --profile production` | AAB para a Play Store | banners do AdMob, sem aviso (a loja atualiza) |
+
+**Antes de lançar no GitHub:** a tag da Release precisa ser igual à versão do app (por exemplo, `v1.2.0`), porque é ela que o aviso compara.
+
+**Antes de publicar na Play Store:** crie o app e um bloco de banner no AdMob e acrescente os dois identificadores no `env` do perfil `production`, no `eas.json`:
+
+```json
+"EXPO_PUBLIC_ADMOB_APP_ID": "ca-app-pub-...~...",
+"EXPO_PUBLIC_ADMOB_BANNER_ID": "ca-app-pub-.../..."
+```
+
+Sem os dois, a versão da loja mostra anúncios de teste do Google. A mensagem de consentimento é criada no AdMob, em *Privacidade e mensagens*.
+
+Se existir uma pasta `android/` antiga no seu computador, apague antes de compilar localmente: ela é gerada de novo com a configuração atual.
+
+---
+
 ## ✧ Mapa do grimório
 
 ```
 App.tsx                          navegação e abertura animada
+app.json, app.config.js          configuração, com os ajustes de cada versão
+react-native.config.js           tira o AdMob do APK do GitHub
+docs/                            política de privacidade
 assets/                          ícone, splash e imagens das cartas
-scripts/download-images.mjs      baixa as 78 cartas
 src/
 ├── data/
 │   ├── cards.ts                 as 78 cartas e seus significados
+│   ├── majorDepth.ts            Arcanos Maiores por tema
+│   ├── minorDepth/              Arcanos Menores por tema, um arquivo por naipe
+│   ├── combinations.ts          leitura de cartas em conjunto
+│   ├── timing.ts                prazos e estações
 │   ├── spreads.ts               tiragens e posições
+│   ├── spreadQuiz.ts            perguntas do quiz de tiragens
 │   ├── personalArcana.ts        significados dos Arcanos Pessoais
-│   └── cardImages.ts            imagens locais (gerado pelo script)
+│   └── changelog.ts             novidades de cada versão
 ├── screens/                     as telas do app
-├── components/                  CardImage, SpreadThumb, AnimatedSplash
-└── utils/
-    ├── search.ts                busca por nome, palavra-chave e número
-    └── personalArcana.ts        cálculo dos três arcanos
+├── components/                  partes das telas, incluindo o AdBanner
+├── services/                    anúncios e aviso de versão nova
+└── utils/                       busca, cálculos e quiz de aprendizado
 ```
 
 ---

@@ -20,6 +20,11 @@ import SpreadDetailScreen from './src/screens/SpreadDetailScreen';
 import QuizScreen from './src/screens/QuizScreen';
 import PersonalArcanaScreen from './src/screens/PersonalArcanaScreen';
 import BasicsScreen from './src/screens/BasicsScreen';
+import TimeScreen from './src/screens/TimeScreen';
+import CombineScreen from './src/screens/CombineScreen';
+import LearnScreen from './src/screens/LearnScreen';
+import { setupAds } from './src/services/ads';
+import { IS_PLAY } from './src/config';
 import { colors } from './src/theme';
 import { RootStackParamList } from './src/types';
 
@@ -40,6 +45,7 @@ const icon = (name: keyof typeof Ionicons.glyphMap) =>
 function Tabs() {
   return (
     <Tab.Navigator
+      backBehavior="none" // o botão voltar do Android leva da aba direto para o menu
       screenOptions={{
         headerStyle: { backgroundColor: colors.surface },
         headerTintColor: colors.text,
@@ -67,9 +73,13 @@ export default function App() {
   const [whatsNewDone, setWhatsNewDone] = useState(false);
   const onWhatsNewDone = useCallback(() => setWhatsNewDone(true), []);
 
-  // depois das novidades: pede a permissão de notificação (só na primeira vez) e agenda a verificação
+  // depois das novidades: pede a permissão de notificação (só na primeira vez) e agenda a verificação.
+  // Na versão da Play Store não existe verificação pelo GitHub: lá isto só desliga a tarefa antiga.
+  // Só na Play Store: o consentimento de anúncios também espera, para não abrir dois popups juntos.
   useEffect(() => {
-    if (whatsNewDone) setupUpdateNotifications();
+    if (!whatsNewDone) return;
+    setupUpdateNotifications();
+    setupAds();
   }, [whatsNewDone]);
   const hideNativeSplash = useCallback(() => { SplashScreen.hideAsync().catch(() => {}); }, []);
   const finish = useCallback(() => setShowSplash(false), []);
@@ -95,13 +105,16 @@ export default function App() {
           <Stack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
           <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
           <Stack.Screen name="About" component={AboutScreen} options={{ title: 'Sobre o app' }} />
+          <Stack.Screen name="Time" component={TimeScreen} options={{ title: 'Tempo nas cartas' }} />
+          <Stack.Screen name="Combine" component={CombineScreen} options={{ title: 'Cartas em conjunto' }} />
+          <Stack.Screen name="Learn" component={LearnScreen} options={{ title: 'Quiz de aprendizado' }} />
           <Stack.Screen name="CardDetail" component={CardDetailScreen} options={{ title: 'Carta' }} />
           <Stack.Screen name="SpreadDetail" component={SpreadDetailScreen} options={{ title: 'Tiragem' }} />
         </Stack.Navigator>
       </NavigationContainer>
-      {/* primeiro as novidades da versão instalada; depois o aviso de versão nova */}
+      {/* primeiro as novidades da versão instalada; depois o aviso de versão nova (só no APK do GitHub) */}
       <WhatsNew onDone={onWhatsNewDone} />
-      {whatsNewDone && <UpdateNotice />}
+      {whatsNewDone && !IS_PLAY && <UpdateNotice />}
     </View>
   );
 }

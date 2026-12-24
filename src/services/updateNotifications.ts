@@ -7,6 +7,7 @@ import * as TaskManager from 'expo-task-manager';
 import * as BackgroundTask from 'expo-background-task';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
+import { IS_PLAY } from '../config';
 import { checkForUpdate } from '../utils/updateCheck';
 
 export const UPDATE_TASK = 'arcana-update-check';
@@ -39,6 +40,7 @@ async function ensureChannel() {
 
 // Compara com a última Release do GitHub e, se houver versão mais nova, avisa uma única vez.
 export async function notifyIfUpdateAvailable() {
+  if (IS_PLAY) return; // na loja, quem avisa e atualiza é a Play Store
   if ((await AsyncStorage.getItem(PREF_KEY)) === 'off') return;
   const perm = await Notifications.getPermissionsAsync();
   if (!perm.granted) return;
@@ -115,6 +117,8 @@ export async function isUpdateNotificationsEnabled(): Promise<boolean> {
 // Chamado quando o app abre: pede a permissão na primeira vez e garante a tarefa agendada.
 export async function setupUpdateNotifications() {
   try {
+    // quem trocou o APK do GitHub pela versão da loja ainda tem a tarefa antiga agendada
+    if (IS_PLAY) return await unregisterUpdateTask();
     const pref = await AsyncStorage.getItem(PREF_KEY);
     if (pref === 'off') return;
     if (pref === 'on') {

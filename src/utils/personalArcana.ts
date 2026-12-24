@@ -37,9 +37,9 @@ export function parseBirthDate(text: string): ParsedDate {
   const year = Number(m[3]);
   const d = new Date(year, month - 1, day);
   const valid = d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day;
-  if (!valid || year < 1900 || year > new Date().getFullYear()) {
-    return { ok: false, error: 'Essa data não existe. Confira dia, mês e ano.' };
-  }
+  if (!valid) return { ok: false, error: 'Essa data não existe. Confira dia, mês e ano.' };
+  if (d > new Date()) return { ok: false, error: 'Essa data ainda não chegou. Confira o ano.' };
+  if (year < 1900) return { ok: false, error: 'Use uma data a partir de 1900.' };
   return { ok: true, day, month, year };
 }
 

@@ -8,6 +8,8 @@ const NUMBER_WORDS: Record<string, number> = {
   as: 1, um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5,
   seis: 6, sete: 7, oito: 8, nove: 9, dez: 10,
 };
+// nomes que outros baralhos e livros usam
+const SYNONYMS: Record<string, string> = { valete: 'pajem', escudeiro: 'pajem', dama: 'rainha' };
 const STOP = new Set(['de', 'do', 'da', 'dos', 'das', 'ou', 'e']);
 
 // Aceita: "seis", "6", "6 de ouro", "6, 7 ou 8 de ouros", "rainha de copas", palavras-chave, etc.
@@ -21,7 +23,7 @@ export function matchesQuery(card: TarotCard, query: string): boolean {
     if (STOP.has(t)) continue;
     if (/^\d+$/.test(t)) numbers.push(parseInt(t, 10));
     else if (t in NUMBER_WORDS) numbers.push(NUMBER_WORDS[t]);
-    else terms.push(t);
+    else terms.push(SYNONYMS[t] ?? t);
   }
 
   if (numbers.length > 0) {

@@ -1,5 +1,6 @@
 import { Arcano, TarotCard } from '../types';
 import { LOCAL } from './cardImages';
+import { MINOR_DEPTH } from './minorDepth';
 
 // Imagens: Rider-Waite-Smith (1909, domínio público) via Wikimedia Commons.
 const img = (file: string) =>
@@ -25,13 +26,13 @@ const MAJORS: MajorRow[] = [
   ['O Enforcado', 'The Hanged Man', 'RWS_Tarot_12_Hanged_Man', 'pausa, entrega, nova perspectiva', 'estagnação, sacrifício inútil, resistência', 'Suspender a ação para enxergar de outro ângulo. Soltar o controle.', 'Ficar parado por medo, ou sacrificar-se sem propósito.'],
   ['A Morte', 'Death', 'RWS_Tarot_13_Death', 'fim de ciclo, transformação, renascimento', 'resistência à mudança, apego, estagnação', 'Um final necessário abre espaço para o novo. Raramente fala de morte literal.', 'Agarrar-se ao que já terminou e adiar uma transformação inevitável.'],
   ['A Temperança', 'Temperance', 'RWS_Tarot_14_Temperance', 'equilíbrio, moderação, paciência', 'excesso, desequilíbrio, pressa', 'Combinar opostos na medida certa. Cura gradual e visão de longo prazo.', 'Extremos, pressa e falta de harmonia entre áreas da vida.'],
-  ['O Diabo', 'The Devil', 'RWS_Tarot_15_Devil', 'apego, vícios, sombra, materialismo', 'libertação, romper correntes, consciência da sombra', 'Amarras que parecem fortes mas são escolhidas: vícios, dependências, relações de posse.', 'Começar a enxergar e soltar as correntes. Recuperar o poder pessoal.'],
+  ['O Diabo', 'The Devil', 'RWS_Tarot_15_Devil', 'apego, vícios, sombra, materialismo', 'libertação, romper correntes, consciência da sombra', 'Amarras que parecem fortes, mas são escolhidas: vícios, dependências, relações de posse.', 'Começar a enxergar e soltar as correntes. Recuperar o poder pessoal.'],
   ['A Torre', 'The Tower', 'RWS_Tarot_16_Tower', 'ruptura, revelação, mudança súbita', 'evitar o desastre, medo da mudança, colapso lento', 'Estruturas falsas desmoronam de uma vez para que a verdade apareça.', 'A crise é adiada ou vem aos poucos; resistência ao que precisa cair.'],
   ['A Estrela', 'The Star', 'RWS_Tarot_17_Star', 'esperança, cura, inspiração', 'desesperança, desconexão, falta de fé', 'Calma depois da tempestade. Renovação e confiança no futuro.', 'Desânimo, dificuldade em acreditar que as coisas vão melhorar.'],
   ['A Lua', 'The Moon', 'RWS_Tarot_18_Moon', 'ilusão, medo, subconsciente', 'clareza chegando, medo superado, verdade revelada', 'Nem tudo é o que parece. Emoções e medos turvam a visão; confie na intuição com cautela.', 'A névoa começa a se dissipar e segredos ou medos vêm à tona.'],
   ['O Sol', 'The Sun', 'RWS_Tarot_19_Sun', 'alegria, sucesso, vitalidade', 'otimismo excessivo, alegria adiada, ego', 'Clareza, calor e conquistas. Tudo fica mais leve e visível.', 'Felicidade que demora ou entusiasmo exagerado que ignora problemas.'],
   ['O Julgamento', 'Judgement', 'RWS_Tarot_20_Judgement', 'despertar, chamado, renovação', 'autocrítica, dúvida, ignorar o chamado', 'Hora de reavaliar o passado, perdoar e responder a um chamado maior.', 'Autojulgamento duro ou recusa em encarar uma decisão importante.'],
-  ['O Mundo', 'The World', 'RWS_Tarot_21_World', 'conclusão, realização, integração', 'incompleto, atrasos, falta de fechamento', 'Um ciclo completo e bem vivido. Sensação de inteireza e conquista.', 'Falta o último passo para fechar o ciclo, ou dificuldade em concluir.'],
+  ['O Mundo', 'The World', 'RWS_Tarot_21_World', 'conclusão, realização, integração', 'incompletude, atrasos, falta de fechamento', 'Um ciclo completo e bem vivido. Sensação de inteireza e conquista.', 'Falta o último passo para fechar o ciclo, ou dificuldade em concluir.'],
 ];
 
 const RANKS = ['Ás', 'Dois', 'Três', 'Quatro', 'Cinco', 'Seis', 'Sete', 'Oito', 'Nove', 'Dez', 'Pajem', 'Cavaleiro', 'Rainha', 'Rei'];
@@ -42,14 +43,12 @@ interface Suit {
   pt: string;
   en: string;
   file: string;
-  domain: string;
   data: string[]; // "normal|invertida" por carta, na ordem de RANKS
 }
 
 const SUITS: Suit[] = [
   {
     id: 'paus', pt: 'Paus', en: 'Wands', file: 'Wands',
-    domain: 'da ação, da energia e da criatividade (Fogo)',
     data: [
       'inspiração, novo projeto, energia|bloqueio criativo, atraso, falta de motivação',
       'planejamento, decisão, visão de futuro|medo do desconhecido, mau planejamento, zona de conforto',
@@ -69,14 +68,13 @@ const SUITS: Suit[] = [
   },
   {
     id: 'copas', pt: 'Copas', en: 'Cups', file: 'Cups',
-    domain: 'das emoções e dos relacionamentos (Água)',
     data: [
       'amor novo, intuição, abertura emocional|emoções reprimidas, vazio, bloqueio emocional',
       'união, parceria, atração mútua|desequilíbrio, rompimento, desencontro',
       'amizade, celebração, comunidade|excessos, fofoca, isolamento',
       'apatia, contemplação, desinteresse|novas oportunidades, sair da apatia, despertar',
       'perda, luto, arrependimento|aceitação, seguir em frente, perdão',
-      'nostalgia, infância, reencontro|preso ao passado, ingenuidade, idealização',
+      'nostalgia, infância, reencontro|apego ao passado, ingenuidade, idealização',
       'ilusão, escolhas, fantasia|clareza, decisão, desilusão',
       'abandono, busca de sentido, partir|medo de partir, estagnação, fuga',
       'desejo realizado, satisfação, contentamento|insatisfação, ganância, vaidade',
@@ -89,7 +87,6 @@ const SUITS: Suit[] = [
   },
   {
     id: 'espadas', pt: 'Espadas', en: 'Swords', file: 'Swords',
-    domain: 'da mente, da comunicação e dos conflitos (Ar)',
     data: [
       'clareza, verdade, avanço mental|confusão, brutalidade, julgamento nublado',
       'impasse, indecisão, bloqueio|informação nova, fim do impasse, ansiedade',
@@ -109,7 +106,6 @@ const SUITS: Suit[] = [
   },
   {
     id: 'ouros', pt: 'Ouros', en: 'Pentacles', file: 'Pents',
-    domain: 'do trabalho, do dinheiro e do corpo (Terra)',
     data: [
       'oportunidade, prosperidade, semente|oportunidade perdida, escassez, planos ruins',
       'equilíbrio, adaptação, malabarismo|desorganização, sobrecarga, prioridades confusas',
@@ -143,15 +139,17 @@ const majors: TarotCard[] = MAJORS.map(([name, nameEn, file, up, rev, upM, revM]
 const minors: TarotCard[] = SUITS.flatMap((suit) =>
   suit.data.map((row, i) => {
     const [up, rev] = row.split('|');
+    const id = `${suit.id}-${i + 1}`;
+    const { meaning } = MINOR_DEPTH[id];
     return {
-      id: `${suit.id}-${i + 1}`,
+      id,
       name: `${RANKS[i]} de ${suit.pt}`,
       nameEn: `${RANKS_EN[i]} of ${suit.en}`,
       arcano: suit.id,
       number: i + 1,
-      image: LOCAL[`${suit.id}-${i + 1}`] ?? img(`${suit.file}${String(i + 1).padStart(2, "0")}`),
-      upright: { keywords: kw(up), meaning: `Na esfera ${suit.domain}, a carta fala de ${up}.` },
-      reversed: { keywords: kw(rev), meaning: `Na esfera ${suit.domain}, a carta sugere ${rev}.` },
+      image: LOCAL[id] ?? img(`${suit.file}${String(i + 1).padStart(2, "0")}`),
+      upright: { keywords: kw(up), meaning: meaning.n },
+      reversed: { keywords: kw(rev), meaning: meaning.i },
     } as TarotCard;
   })
 );
