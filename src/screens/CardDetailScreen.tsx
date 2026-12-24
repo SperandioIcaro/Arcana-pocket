@@ -2,10 +2,12 @@ import React, { useLayoutEffect, useState } from 'react';
 import { LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Ionicons } from '@expo/vector-icons';
 import CardImage from '../components/CardImage';
 import Constellation, { THEMES } from '../components/Constellation';
 import { ARCANO_LABEL, getCard } from '../data/cards';
 import { MAJOR_DEPTH, ThemeId } from '../data/majorDepth';
+import { timeOf } from '../data/timing';
 import { colors, radius } from '../theme';
 import { RootStackParamList } from '../types';
 
@@ -61,6 +63,12 @@ export default function CardDetailScreen({ route, navigation }: Props) {
 
       <Text style={styles.body}>{side.meaning}</Text>
 
+      <Pressable accessibilityRole="button" onPress={() => navigation.navigate('Time')} style={styles.time}>
+        <Ionicons name="hourglass-outline" size={18} color={colors.saffron} />
+        <Text style={styles.timeText}>Tempo: {timeOf(card).short}</Text>
+        <Ionicons name="chevron-forward" size={16} color={colors.muted} />
+      </Pressable>
+
       {depth && (
         <>
           <Text style={styles.hint}>Toque numa estrela para ver a carta por outro ângulo</Text>
@@ -89,6 +97,8 @@ const styles = StyleSheet.create({
   chip: { backgroundColor: colors.surface2, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: colors.border },
   chipText: { color: colors.rose },
   body: { color: colors.text, fontSize: 16, lineHeight: 25, marginTop: 20, alignSelf: 'stretch' },
+  time: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, marginTop: 20, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  timeText: { flex: 1, color: colors.muted, fontSize: 14 },
   chipExtra: { backgroundColor: 'transparent' },
   chipExtraText: { color: colors.muted },
   hint: { color: colors.muted, fontSize: 13, marginTop: 28, textAlign: 'center' },

@@ -1,5 +1,5 @@
 import React, { useLayoutEffect } from 'react';
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { getSpread } from '../data/spreads';
@@ -29,6 +29,12 @@ export default function SpreadDetailScreen({ route, navigation }: Props) {
 
       <Text style={styles.h}>Quando usar</Text>
       <Text style={styles.body}>{spread.whenToUse}</Text>
+
+      {spread.id === 'quando-vai-acontecer' && (
+        <Pressable accessibilityRole="button" onPress={() => navigation.navigate('Time')} hitSlop={8}>
+          <Text style={styles.link}>Abrir o guia Tempo nas cartas</Text>
+        </Pressable>
+      )}
 
       <Text style={styles.h}>Como dispor as cartas</Text>
       <View style={[styles.diagram, { height: spread.diagramHeight, width: width - 32 }]}>
@@ -71,6 +77,7 @@ const styles = StyleSheet.create({
   level: { color: colors.rose, marginBottom: 8 },
   h: { color: colors.text, fontSize: 18, fontWeight: '700', marginTop: 24, marginBottom: 8 },
   body: { color: colors.muted, fontSize: 15, lineHeight: 23 },
+  link: { color: colors.saffron, fontWeight: '600', marginTop: 14 },
   diagram: { backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, marginTop: 4 },
   slot: { position: 'absolute', width: BOX_W, height: BOX_H, borderRadius: 6, borderWidth: 1.5, borderColor: colors.saffron, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },
   slotNum: { color: colors.saffron, fontWeight: '700', fontSize: 16 },

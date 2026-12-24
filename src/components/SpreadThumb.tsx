@@ -13,7 +13,8 @@ function cardSize(count: number) {
   if (count <= 3) return { w: 18, h: 29 };
   if (count <= 5) return { w: 14, h: 22 };
   if (count <= 7) return { w: 12, h: 19 };
-  return { w: 10, h: 16 };
+  if (count <= 10) return { w: 10, h: 16 };
+  return { w: 8, h: 12 };
 }
 
 export default function SpreadThumb({ spread }: { spread: Spread }) {

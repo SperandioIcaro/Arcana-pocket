@@ -16,7 +16,7 @@ export interface TarotCard {
   reversed: CardSide;
 }
 
-export type Topic = 'amor' | 'carreira' | 'decisao' | 'autoconhecimento' | 'dia';
+export type Topic = 'amor' | 'carreira' | 'decisao' | 'autoconhecimento' | 'tempo' | 'dia';
 
 export interface SpreadPosition {
   title: string;
@@ -44,6 +44,7 @@ export type RootStackParamList = {
   Home: undefined;
   About: undefined;
   Tabs: { screen?: TabName } | undefined;
+  Time: undefined;
   CardDetail: { cardId: string };
   SpreadDetail: { spreadId: string };
 };

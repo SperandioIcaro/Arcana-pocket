@@ -20,6 +20,7 @@ import SpreadDetailScreen from './src/screens/SpreadDetailScreen';
 import QuizScreen from './src/screens/QuizScreen';
 import PersonalArcanaScreen from './src/screens/PersonalArcanaScreen';
 import BasicsScreen from './src/screens/BasicsScreen';
+import TimeScreen from './src/screens/TimeScreen';
 import { IS_PLAY } from './src/config';
 import { colors } from './src/theme';
 import { RootStackParamList } from './src/types';
@@ -98,6 +99,7 @@ export default function App() {
           <Stack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
           <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
           <Stack.Screen name="About" component={AboutScreen} options={{ title: 'Sobre o app' }} />
+          <Stack.Screen name="Time" component={TimeScreen} options={{ title: 'Tempo nas cartas' }} />
           <Stack.Screen name="CardDetail" component={CardDetailScreen} options={{ title: 'Carta' }} />
           <Stack.Screen name="SpreadDetail" component={SpreadDetailScreen} options={{ title: 'Tiragem' }} />
         </Stack.Navigator>
