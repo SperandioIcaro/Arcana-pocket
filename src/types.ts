@@ -45,6 +45,8 @@ export type RootStackParamList = {
   About: undefined;
   Tabs: { screen?: TabName } | undefined;
   Time: undefined;
+  Combine: { cardId?: string; reversed?: boolean } | undefined;
+  Learn: undefined;
   CardDetail: { cardId: string };
   SpreadDetail: { spreadId: string };
 };

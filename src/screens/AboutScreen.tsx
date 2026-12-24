@@ -2,13 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
-import { DEVELOPER, IS_PLAY, LICENSE_URL, PROFILE_URL, RELEASES_URL, REPO_URL } from '../config';
+import { DEVELOPER, IS_PLAY, LICENSE_URL, PRIVACY_URL, PROFILE_URL, RELEASES_URL, REPO_URL } from '../config';
 import { SPREADS } from '../data/spreads';
 import {
   disableUpdateNotifications,
   enableUpdateNotifications,
   isUpdateNotificationsEnabled,
 } from '../services/updateNotifications';
+import { openPrivacyOptions, useAds } from '../services/ads';
 import { colors, radius } from '../theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -17,24 +18,25 @@ const FEATURES: { icon: IconName; title: string; text: string }[] = [
   {
     icon: 'albums-outline',
     title: 'Cartas',
-    text: 'Os 78 arcanos com palavras-chave e significados, na posição normal e invertida. Nos Arcanos Maiores há também leitura por tema, símbolos da imagem e perguntas para refletir.',
+    text: 'Os 78 arcanos com palavras-chave e significados, na posição normal e invertida, leitura por tema, símbolos da imagem e perguntas para refletir. Você também pode ler 2 ou 3 cartas em conjunto.',
   },
   {
     icon: 'grid-outline',
     title: 'Tiragens',
     text: `${SPREADS.length} tiragens, com o desenho das posições e o que cada uma significa.`,
   },
-  { icon: 'compass-outline', title: 'Quiz', text: 'Descubra qual tiragem fazer para o seu momento.' },
+  { icon: 'compass-outline', title: 'Quiz', text: 'Descubra qual tiragem fazer para o seu momento e teste o que você já sabe das cartas.' },
   {
     icon: 'person-circle-outline',
     title: 'Pessoal',
     text: 'Calcule seus Arcanos de Vida, Expressão e Síntese e salve os de quem quiser.',
   },
-  { icon: 'book-outline', title: 'Guia', text: 'Perguntas e respostas para quem está começando.' },
+  { icon: 'book-outline', title: 'Guia', text: 'Como marcar o tempo com as cartas e respostas para quem está começando.' },
 ];
 
 export default function AboutScreen() {
   const version = Constants.expoConfig?.version ?? '';
+  const { privacyOptions } = useAds();
   const [notify, setNotify] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -141,6 +143,24 @@ export default function AboutScreen() {
         )}
         <LinkRow icon="person-outline" label="Perfil do desenvolvedor" onPress={() => open(PROFILE_URL)} />
         <LinkRow icon="folder-open-outline" label="Repositório" onPress={() => open(REPO_URL)} />
+      </View>
+
+      <Text style={styles.heading}>Privacidade</Text>
+      <View style={styles.card}>
+        <Text style={styles.body}>
+          O que você salva no app fica só no seu aparelho.
+          {IS_PLAY ? ' Os anúncios são do Google AdMob, que coleta dados próprios para exibi-los.' : ' Esta versão não tem anúncios.'}
+        </Text>
+        <LinkRow icon="document-text-outline" label="Política de privacidade" onPress={() => open(PRIVACY_URL)} />
+        {privacyOptions && (
+          <LinkRow
+            icon="shield-checkmark-outline"
+            label="Privacidade e anúncios"
+            onPress={() => {
+              openPrivacyOptions().catch(() => Alert.alert('Não foi possível abrir', 'Confira a internet e tente de novo.'));
+            }}
+          />
+        )}
       </View>
 
       <Text style={styles.heading}>Créditos</Text>

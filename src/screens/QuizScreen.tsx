@@ -57,6 +57,11 @@ export default function QuizScreen() {
             hint="Responda quatro perguntas e descubra a tiragem ideal para o seu momento."
             onPress={() => go('topic')}
           />
+          <Option
+            label="Quiz de aprendizado"
+            hint="Teste o que você já sabe das cartas. As que você errar voltam mais vezes."
+            onPress={() => nav.navigate('Learn')}
+          />
         </>
       )}
 

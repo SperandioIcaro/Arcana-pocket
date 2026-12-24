@@ -21,5 +21,6 @@ export const STORE_URL: string | null = null;
 export const DEVELOPER = 'SperandioIcaro';
 export const REPO_URL = 'https://github.com/SperandioIcaro/Arcana-pocket';
 export const LICENSE_URL = 'https://github.com/SperandioIcaro/Arcana-pocket?tab=GPL-3.0-1-ov-file';
+export const PRIVACY_URL = 'https://github.com/SperandioIcaro/Arcana-pocket/blob/main/docs/politica-de-privacidade.md';
 export const RELEASES_URL = 'https://github.com/SperandioIcaro/Arcana-pocket/releases';
 export const PROFILE_URL = 'https://github.com/SperandioIcaro';

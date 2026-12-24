@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import AdBanner from '../components/AdBanner';
 import CardImage from '../components/CardImage';
 import { ARCANO_LABEL, CARDS } from '../data/cards';
 import { colors, radius } from '../theme';
@@ -58,6 +60,15 @@ export default function CardsScreen() {
         numColumns={cols}
         columnWrapperStyle={{ gap: 10 }}
         contentContainerStyle={{ padding: 16, gap: 14 }}
+        ListHeaderComponent={
+          query ? undefined : (
+            <Pressable accessibilityRole="button" onPress={() => nav.navigate('Combine')} style={styles.combine}>
+              <Ionicons name="layers-outline" size={20} color={colors.saffron} />
+              <Text style={styles.combineText}>Ler cartas em conjunto</Text>
+              <Ionicons name="chevron-forward" size={16} color={colors.muted} />
+            </Pressable>
+          )
+        }
         ListEmptyComponent={<Text style={styles.empty}>Nenhuma carta encontrada. Tente outro termo ou limpe o filtro.</Text>}
         renderItem={({ item }) => (
           <Pressable accessibilityRole="button" accessibilityLabel={item.name} style={{ width: itemW }} onPress={() => nav.navigate('CardDetail', { cardId: item.id })}>
@@ -66,6 +77,7 @@ export default function CardsScreen() {
           </Pressable>
         )}
       />
+      <AdBanner aboveTabs />
     </View>
   );
 }
@@ -82,6 +94,8 @@ const styles = StyleSheet.create({
   chipOn: { backgroundColor: colors.saffron, borderColor: colors.saffron },
   chipText: { color: colors.muted },
   chipTextOn: { color: colors.bg, fontWeight: '700' },
+  combine: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  combineText: { flex: 1, color: colors.text, fontSize: 15 },
   name: { color: colors.text, fontSize: 12, marginTop: 6, textAlign: 'center' },
   empty: { color: colors.muted, textAlign: 'center', marginTop: 40 },
 });
