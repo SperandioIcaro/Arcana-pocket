@@ -7,6 +7,7 @@ import CardImage from '../components/CardImage';
 import Constellation, { THEMES } from '../components/Constellation';
 import { ARCANO_LABEL, getCard } from '../data/cards';
 import { MAJOR_DEPTH, ThemeId } from '../data/majorDepth';
+import { MINOR_DEPTH } from '../data/minorDepth';
 import { timeOf } from '../data/timing';
 import { colors, radius } from '../theme';
 import { RootStackParamList } from '../types';
@@ -25,7 +26,7 @@ export default function CardDetailScreen({ route, navigation }: Props) {
 
   if (!card) return <View style={styles.container}><Text style={styles.body}>Carta não encontrada.</Text></View>;
   const side = reversed ? card.reversed : card.upright;
-  const depth = MAJOR_DEPTH[card.id]; // só os Arcanos Maiores têm aprofundamento por enquanto
+  const depth = MAJOR_DEPTH[card.id] ?? MINOR_DEPTH[card.id];
   const key = reversed ? 'i' : 'n';
   const themeLabel = THEMES.find((t) => t.id === theme)?.label ?? '';
   const themeText = depth

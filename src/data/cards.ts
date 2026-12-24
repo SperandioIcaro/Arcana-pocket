@@ -1,5 +1,6 @@
 import { Arcano, TarotCard } from '../types';
 import { LOCAL } from './cardImages';
+import { MINOR_DEPTH } from './minorDepth';
 
 // Imagens: Rider-Waite-Smith (1909, domínio público) via Wikimedia Commons.
 const img = (file: string) =>
@@ -42,14 +43,12 @@ interface Suit {
   pt: string;
   en: string;
   file: string;
-  domain: string;
   data: string[]; // "normal|invertida" por carta, na ordem de RANKS
 }
 
 const SUITS: Suit[] = [
   {
     id: 'paus', pt: 'Paus', en: 'Wands', file: 'Wands',
-    domain: 'da ação, da energia e da criatividade (Fogo)',
     data: [
       'inspiração, novo projeto, energia|bloqueio criativo, atraso, falta de motivação',
       'planejamento, decisão, visão de futuro|medo do desconhecido, mau planejamento, zona de conforto',
@@ -69,7 +68,6 @@ const SUITS: Suit[] = [
   },
   {
     id: 'copas', pt: 'Copas', en: 'Cups', file: 'Cups',
-    domain: 'das emoções e dos relacionamentos (Água)',
     data: [
       'amor novo, intuição, abertura emocional|emoções reprimidas, vazio, bloqueio emocional',
       'união, parceria, atração mútua|desequilíbrio, rompimento, desencontro',
@@ -89,7 +87,6 @@ const SUITS: Suit[] = [
   },
   {
     id: 'espadas', pt: 'Espadas', en: 'Swords', file: 'Swords',
-    domain: 'da mente, da comunicação e dos conflitos (Ar)',
     data: [
       'clareza, verdade, avanço mental|confusão, brutalidade, julgamento nublado',
       'impasse, indecisão, bloqueio|informação nova, fim do impasse, ansiedade',
@@ -109,7 +106,6 @@ const SUITS: Suit[] = [
   },
   {
     id: 'ouros', pt: 'Ouros', en: 'Pentacles', file: 'Pents',
-    domain: 'do trabalho, do dinheiro e do corpo (Terra)',
     data: [
       'oportunidade, prosperidade, semente|oportunidade perdida, escassez, planos ruins',
       'equilíbrio, adaptação, malabarismo|desorganização, sobrecarga, prioridades confusas',
@@ -143,15 +139,17 @@ const majors: TarotCard[] = MAJORS.map(([name, nameEn, file, up, rev, upM, revM]
 const minors: TarotCard[] = SUITS.flatMap((suit) =>
   suit.data.map((row, i) => {
     const [up, rev] = row.split('|');
+    const id = `${suit.id}-${i + 1}`;
+    const { meaning } = MINOR_DEPTH[id];
     return {
-      id: `${suit.id}-${i + 1}`,
+      id,
       name: `${RANKS[i]} de ${suit.pt}`,
       nameEn: `${RANKS_EN[i]} of ${suit.en}`,
       arcano: suit.id,
       number: i + 1,
-      image: LOCAL[`${suit.id}-${i + 1}`] ?? img(`${suit.file}${String(i + 1).padStart(2, "0")}`),
-      upright: { keywords: kw(up), meaning: `Na esfera ${suit.domain}, a carta fala de ${up}.` },
-      reversed: { keywords: kw(rev), meaning: `Na esfera ${suit.domain}, a carta sugere ${rev}.` },
+      image: LOCAL[id] ?? img(`${suit.file}${String(i + 1).padStart(2, "0")}`),
+      upright: { keywords: kw(up), meaning: meaning.n },
+      reversed: { keywords: kw(rev), meaning: meaning.i },
     } as TarotCard;
   })
 );

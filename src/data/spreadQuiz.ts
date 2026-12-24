@@ -87,6 +87,15 @@ export const QUIZ_TOPICS: QuizTopic[] = [
         ],
       },
       {
+        id: 'familia',
+        label: 'É sobre família ou amizade',
+        picks: [
+          p('relacionamento', 'Serve para qualquer laço: mostra os dois lados, o desafio e um conselho.'),
+          p('ferradura', 'Mostra as outras pessoas envolvidas e o que age nos bastidores.'),
+          p('situacao-desafio-conselho', 'Curta e prática, para uma conversa que precisa acontecer.'),
+        ],
+      },
+      {
         id: 'ficar',
         label: 'Não sei se fico ou se vou embora',
         picks: [
@@ -369,7 +378,7 @@ export function recommend(focus: QuizFocus, size: SizeId, experience: Experience
       if (!spread) return [];
       const fitsSize = spread.count >= range.min && spread.count <= range.max;
       const above = Math.max(0, LEVEL[spread.level] - level);
-      return [{ spread, why, fitsSize, aboveLevel: above > 0, cost: order + (fitsSize ? 0 : 2) + above }];
+      return [{ spread, why, fitsSize, aboveLevel: above > 0, cost: order + (fitsSize ? 0 : 2.5) + above }];
     })
     .sort((a, b) => a.cost - b.cost)
     .map(({ cost, ...r }) => r);
