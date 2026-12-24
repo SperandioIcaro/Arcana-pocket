@@ -3,6 +3,9 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 
+// No repositório as cartas estão em WebP (menores que o JPG original, mesma resolução).
+// O script só baixa as que faltarem, em JPG.
+
 const MAJORS = [
   'Fool', 'Magician', 'High_Priestess', 'Empress', 'Emperor', 'Hierophant', 'Lovers', 'Chariot',
   'Strength', 'Hermit', 'Wheel_of_Fortune', 'Justice', 'Hanged_Man', 'Death', 'Temperance',
@@ -39,14 +42,15 @@ const failed = [];
 
 for (const [id, file] of items) {
   const dest = `assets/cards/${id}.jpg`;
-  if (existsSync(dest)) { ok.push(id); continue; }
+  if (existsSync(`assets/cards/${id}.webp`)) { ok.push([id, 'webp']); continue; }
+  if (existsSync(dest)) { ok.push([id, 'jpg']); continue; }
   const done = await download(file, dest);
-  (done ? ok : failed).push(done ? id : `${id} (${file})`);
+  (done ? ok : failed).push(done ? [id, 'jpg'] : `${id} (${file})`);
   console.log(`${done ? 'ok   ' : 'ERRO '} ${id}`);
   await sleep(700);
 }
 
-const lines = ok.map((id) => `  '${id}': require('../../assets/cards/${id}.jpg'),`);
+const lines = ok.map(([id, ext]) => `  '${id}': require('../../assets/cards/${id}.${ext}'),`);
 await writeFile(
   'src/data/cardImages.ts',
   `// Gerado por scripts/download-images.mjs. Não edite à mão.\nexport const LOCAL: Record<string, number> = {\n${lines.join('\n')}\n};\n`

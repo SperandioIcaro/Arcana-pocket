@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useHeaderHeight } from '@react-navigation/elements';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -58,19 +59,36 @@ export default function PersonalArcanaScreen() {
   const [result, setResult] = useState<Result | null>(null);
   const [saved, setSaved] = useState<SavedItem[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const headerHeight = useHeaderHeight();
 
   // carrega os salvos
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
-      .then((raw) => { if (raw) setSaved(JSON.parse(raw)); })
-      .catch(() => {})
+      .then((raw) => {
+        if (!raw) return;
+        const list = JSON.parse(raw);
+        if (!Array.isArray(list)) throw new Error('formato inesperado');
+        setSaved(list);
+      })
+      .catch(() => setLoadFailed(true))
       .finally(() => setLoaded(true));
   }, []);
 
-  const persist = useCallback((list: SavedItem[]) => {
-    setSaved(list);
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(list)).catch(() => {});
-  }, []);
+  // só mostra como salvo o que foi mesmo gravado
+  const persist = useCallback(async (list: SavedItem[]) => {
+    // se a leitura falhou, gravar agora apagaria os que já estavam salvos
+    if (!loaded || loadFailed) {
+      Alert.alert('Não foi possível abrir os salvos', 'Feche e abra o app de novo antes de salvar, para não perder os que você já guardou.');
+      return;
+    }
+    try {
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      setSaved(list);
+    } catch {
+      Alert.alert('Não foi possível salvar', 'Confira se há espaço livre no celular e tente de novo.');
+    }
+  }, [loaded, loadFailed]);
 
   const isSaved = saved.some((s) => s.date === date && normName(s.name) === normName(name));
 
@@ -104,13 +122,18 @@ export default function PersonalArcanaScreen() {
     ]);
   };
 
+  // o resultado na tela sempre corresponde aos campos: mudou um deles, precisa calcular de novo
+  const changeDate = (t: string) => { setDate(maskDate(t)); setResult(null); };
+  const changeName = (t: string) => { setName(t); setResult(null); };
+
   const clear = () => { setName(''); setDate(''); setResult(null); setError(''); };
 
   return (
+    <KeyboardAvoidingView style={styles.container} behavior="padding" keyboardVerticalOffset={headerHeight}>
     <ScrollView style={styles.container} contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
       <View style={styles.segment}>
         {([['calcular', 'Calcular'], ['salvos', `Salvos (${saved.length})`]] as const).map(([id, label]) => (
-          <Pressable key={id} onPress={() => setMode(id)} style={[styles.segBtn, mode === id && styles.segOn]}>
+          <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: mode === id }} onPress={() => setMode(id)} style={[styles.segBtn, mode === id && styles.segOn]}>
             <Text style={[styles.segText, mode === id && styles.segTextOn]}>{label}</Text>
           </Pressable>
         ))}
@@ -125,7 +148,8 @@ export default function PersonalArcanaScreen() {
           <Text style={styles.label}>Data de nascimento</Text>
           <TextInput
             value={date}
-            onChangeText={(t) => setDate(maskDate(t))}
+            onChangeText={changeDate}
+            accessibilityLabel="Data de nascimento"
             placeholder="DD/MM/AAAA"
             placeholderTextColor={colors.muted}
             keyboardType="number-pad"
@@ -136,8 +160,9 @@ export default function PersonalArcanaScreen() {
           <Text style={styles.label}>Nome completo</Text>
           <TextInput
             value={name}
-            onChangeText={setName}
-            placeholder="Como está no registro, com todos os sobrenomes"
+            onChangeText={changeName}
+            accessibilityLabel="Nome completo"
+            placeholder="Com todos os sobrenomes"
             placeholderTextColor={colors.muted}
             autoCapitalize="words"
             style={styles.input}
@@ -192,7 +217,7 @@ export default function PersonalArcanaScreen() {
                     </Text>
                   )}
                 </View>
-                <Pressable onPress={() => remove(item)} hitSlop={12} style={styles.trash}>
+                <Pressable accessibilityRole="button" accessibilityLabel={`Remover ${item.name}`} onPress={() => remove(item)} hitSlop={12} style={styles.trash}>
                   <Ionicons name="trash-outline" size={20} color={colors.rose} />
                 </Pressable>
               </Pressable>
@@ -201,6 +226,7 @@ export default function PersonalArcanaScreen() {
         </>
       )}
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -256,7 +282,7 @@ function Results({ result }: { result: Result }) {
 
       <Text style={styles.h}>Leitura integrada</Text>
       <Text style={styles.body}>
-        A essência é {life.name} ({life.keywords[0]}, {life.keywords[1]}). Ela se manifesta pelo caminho de {expr.name} ({expr.keywords[0]}, {expr.keywords[1]}) e evolui ao integrar os dois em {synth.name} ({synth.keywords[0]}, {synth.keywords[1]}).
+        A essência é {life.name} ({life.keywords[0]}, {life.keywords[1]}). Ela se manifesta por meio do arcano {expr.name} ({expr.keywords[0]}, {expr.keywords[1]}) e evolui ao integrar os dois no arcano {synth.name} ({synth.keywords[0]}, {synth.keywords[1]}).
       </Text>
 
       <Text style={styles.disclaimer}>
@@ -282,7 +308,7 @@ function ArcanoSection({
 
       <View style={styles.row}>
         {card && (
-          <Pressable onPress={() => nav.navigate('CardDetail', { cardId: card.id })}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Ver a carta ${card.name}`} onPress={() => nav.navigate('CardDetail', { cardId: card.id })}>
             <CardImage uri={card.image} style={styles.cardImg} />
           </Pressable>
         )}
@@ -297,9 +323,16 @@ function ArcanoSection({
         </View>
       </View>
 
+      {(arcano.roman === 'VIII' || arcano.roman === 'XI') && (
+        <Text style={styles.numberNote}>
+          Na imagem, o número é {arcano.roman === 'VIII' ? 'XI' : 'VIII'}: o baralho Rider-Waite-Smith troca A Justiça e A Força
+          de lugar. O cálculo segue a numeração de Marselha.
+        </Text>
+      )}
+
       <Text style={styles.body}>{text}</Text>
 
-      <Pressable onPress={() => setOpen((o) => !o)}>
+      <Pressable accessibilityRole="button" onPress={() => setOpen((o) => !o)} hitSlop={10}>
         <Text style={styles.link}>{open ? 'Ocultar cálculo' : 'Ver cálculo'}</Text>
       </Pressable>
       {open && (
@@ -316,7 +349,7 @@ function ArcanoSection({
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   segment: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 999, padding: 4, marginBottom: 16 },
-  segBtn: { flex: 1, paddingVertical: 10, borderRadius: 999, alignItems: 'center' },
+  segBtn: { flex: 1, minHeight: 44, justifyContent: 'center', borderRadius: 999, alignItems: 'center' },
   segOn: { backgroundColor: colors.saffron },
   segText: { color: colors.muted, fontWeight: '600' },
   segTextOn: { color: colors.bg },
@@ -329,7 +362,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: 10, marginTop: 14 },
   secondary: { flex: 1, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.saffron, borderRadius: radius.md, paddingVertical: 12 },
   secondaryOn: { backgroundColor: colors.surface2 },
-  secondaryText: { color: colors.saffron, fontWeight: '600' },
+  secondaryText: { color: colors.saffron, fontWeight: '600', flexShrink: 1 },
   empty: { color: colors.muted, fontSize: 15, lineHeight: 23, marginTop: 24, textAlign: 'center' },
   savedCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: 16, marginBottom: 10 },
   avatar: { width: 64, height: 64, borderRadius: 32, overflow: 'hidden', borderWidth: 2, borderColor: colors.saffron, backgroundColor: colors.surface2 },
@@ -354,6 +387,7 @@ const styles = StyleSheet.create({
   chip: { backgroundColor: colors.surface2, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, borderWidth: 1, borderColor: colors.border },
   chipText: { color: colors.rose, fontSize: 12 },
   body: { color: colors.text, fontSize: 15, lineHeight: 24, marginTop: 14 },
+  numberNote: { color: colors.muted, fontSize: 12.5, lineHeight: 18, marginTop: 12 },
   link: { color: colors.saffron, marginTop: 14, fontWeight: '600' },
   calc: { backgroundColor: colors.surface2, borderRadius: radius.sm, padding: 12, marginTop: 10, gap: 6 },
   calcLine: { color: colors.text, fontSize: 13, lineHeight: 20 },

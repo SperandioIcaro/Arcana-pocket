@@ -13,6 +13,6 @@ export function drift(v: Animated.Value, amp: number, duration: number, delay = 
   return Animated.sequence([
     Animated.delay(delay),
     to(amp, duration / 2),
-    Animated.loop(Animated.sequence([to(-amp, duration), to(amp, duration)]), { resetBeforeIteration: false }),
+    Animated.loop(Animated.sequence([to(-amp, duration), to(amp, duration)]), { iterations: -1, resetBeforeIteration: false }),
   ]);
 }

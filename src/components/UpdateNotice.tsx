@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { checkForUpdate, UpdateInfo } from '../utils/updateCheck';
 import { colors, radius } from '../theme';
+import { plainNotes } from '../utils/plainNotes';
 
 const DISMISSED_KEY = 'arcana:update-dismissed';
+const RECHECK_MS = 10 * 60 * 1000; // ao voltar para o app, no máximo uma consulta a cada 10 min
 
 // Aviso de nova versão. Monte uma vez, depois da abertura animada.
 export default function UpdateNotice() {
@@ -13,7 +15,7 @@ export default function UpdateNotice() {
 
   useEffect(() => {
     let alive = true;
-    (async () => {
+    const check = async () => {
       const current = Constants.expoConfig?.version;
       if (!current) return;
       const info = await checkForUpdate(current);
@@ -22,9 +24,18 @@ export default function UpdateNotice() {
       const dismissed = await AsyncStorage.getItem(DISMISSED_KEY).catch(() => null);
       if (!alive || dismissed === info.version) return;
       setUpdate(info);
-    })();
+    };
+    check();
+    // quem toca na notificação com o app ainda aberto também precisa ver o aviso
+    let last = Date.now();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active' || Date.now() - last < RECHECK_MS) return;
+      last = Date.now();
+      check();
+    });
     return () => {
       alive = false;
+      sub.remove();
     };
   }, []);
 
@@ -49,7 +60,7 @@ export default function UpdateNotice() {
           <Text style={styles.version}>Arcana Pocket {update.version}</Text>
           {update.notes ? (
             <ScrollView style={styles.notes}>
-              <Text style={styles.notesText}>{update.notes}</Text>
+              <Text style={styles.notesText}>{plainNotes(update.notes)}</Text>
             </ScrollView>
           ) : null}
           <Pressable style={styles.primary} onPress={download}>

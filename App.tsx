@@ -41,6 +41,7 @@ const icon = (name: keyof typeof Ionicons.glyphMap) =>
 function Tabs() {
   return (
     <Tab.Navigator
+      backBehavior="none" // o botão voltar do Android leva da aba direto para o menu
       screenOptions={{
         headerStyle: { backgroundColor: colors.surface },
         headerTintColor: colors.text,
@@ -69,9 +70,9 @@ export default function App() {
   const onWhatsNewDone = useCallback(() => setWhatsNewDone(true), []);
 
   // depois das novidades: pede a permissão de notificação (só na primeira vez) e agenda a verificação.
-  // Na versão da Play Store não existe verificação pelo GitHub: quem atualiza é a loja.
+  // Na versão da Play Store não existe verificação pelo GitHub: lá isto só desliga a tarefa antiga.
   useEffect(() => {
-    if (whatsNewDone && !IS_PLAY) setupUpdateNotifications();
+    if (whatsNewDone) setupUpdateNotifications();
   }, [whatsNewDone]);
   const hideNativeSplash = useCallback(() => { SplashScreen.hideAsync().catch(() => {}); }, []);
   const finish = useCallback(() => setShowSplash(false), []);

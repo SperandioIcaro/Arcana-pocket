@@ -1,5 +1,6 @@
 import React, { useLayoutEffect } from 'react';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { getSpread } from '../data/spreads';
 import { colors, radius } from '../theme';
@@ -13,6 +14,7 @@ const BOX_H = 74;
 export default function SpreadDetailScreen({ route, navigation }: Props) {
   const spread = getSpread(route.params.spreadId);
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
   useLayoutEffect(() => {
     navigation.setOptions({ title: spread?.name ?? 'Tiragem' });
@@ -21,7 +23,7 @@ export default function SpreadDetailScreen({ route, navigation }: Props) {
   if (!spread) return <View style={styles.container}><Text style={styles.body}>Tiragem não encontrada.</Text></View>;
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={{ padding: 16 }}>
+    <ScrollView style={styles.container} contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24 }}>
       <Text style={styles.level}>{spread.level} · {spread.count === 1 ? '1 carta' : `${spread.count} cartas`}</Text>
       <Text style={styles.body}>{spread.description}</Text>
 

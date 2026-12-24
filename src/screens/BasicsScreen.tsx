@@ -30,7 +30,7 @@ const ITEMS: { title: string; text: string }[] = [
   },
   {
     title: 'Como o cálculo dos Arcanos Pessoais é feito?',
-    text: 'Vida: soma todos os dígitos da data de nascimento. Expressão: converte cada letra do nome completo pela tabela pitagórica (A, J, S = 1; B, K, T = 2; C, L, U = 3; D, M, V = 4; E, N, W = 5; F, O, X = 6; G, P, Y = 7; H, Q, Z = 8; I, R = 9) e soma tudo. Síntese: soma o Arcano de Vida com o de Expressão. Em todos, se o total passar de 22, somam-se os algarismos do resultado até chegar entre 1 e 22. O 22 é O Louco. A numeração é a do Tarot de Marselha (VIII é A Justiça e XI é A Força). Este é um método específico, e outras escolas calculam de outras formas.',
+    text: 'Vida: soma todos os dígitos da data de nascimento. Expressão: converte cada letra do nome completo pela tabela pitagórica (A, J, S = 1; B, K, T = 2; C, L, U = 3; D, M, V = 4; E, N, W = 5; F, O, X = 6; G, P, Y = 7; H, Q, Z = 8; I, R = 9) e soma tudo. Síntese: soma o Arcano de Vida com o de Expressão. Em todos, se o total passar de 22, somam-se os algarismos do resultado até chegar entre 1 e 22. O 22 é O Louco. A numeração é a do Tarot de Marselha (VIII é A Justiça e XI é A Força). As imagens do app são do baralho Rider-Waite-Smith, que troca essas duas: nelas, a Justiça aparece como XI e a Força como VIII. Este é um método específico, e outras escolas calculam de outras formas.',
   },
   {
     title: 'Por onde começar?',

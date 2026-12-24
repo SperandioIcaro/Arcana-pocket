@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useState } from 'react';
 import { LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import CardImage from '../components/CardImage';
 import Constellation, { THEMES } from '../components/Constellation';
@@ -12,6 +13,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'CardDetail'>;
 
 export default function CardDetailScreen({ route, navigation }: Props) {
   const card = getCard(route.params.cardId);
+  const insets = useSafeAreaInsets();
   const [reversed, setReversed] = useState(false);
   const [theme, setTheme] = useState<ThemeId>('geral');
 
@@ -35,14 +37,14 @@ export default function CardDetailScreen({ route, navigation }: Props) {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={{ padding: 20, alignItems: 'center' }}>
+    <ScrollView style={styles.container} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 24, alignItems: 'center' }}>
       <CardImage uri={card.image} reversed={reversed} style={styles.image} />
       <Text style={styles.title}>{card.name}</Text>
       <Text style={styles.sub}>{card.nameEn} · {ARCANO_LABEL[card.arcano]}</Text>
 
       <View style={styles.toggle}>
         {[false, true].map((rev) => (
-          <Pressable key={String(rev)} onPress={() => setReversed(rev)} style={[styles.toggleBtn, reversed === rev && styles.toggleOn]}>
+          <Pressable key={String(rev)} accessibilityRole="button" accessibilityState={{ selected: reversed === rev }} onPress={() => setReversed(rev)} style={[styles.toggleBtn, reversed === rev && styles.toggleOn]}>
             <Text style={[styles.toggleText, reversed === rev && styles.toggleTextOn]}>{rev ? 'Invertida' : 'Normal'}</Text>
           </Pressable>
         ))}
@@ -52,7 +54,7 @@ export default function CardDetailScreen({ route, navigation }: Props) {
         {side.keywords.map((k) => (
           <View key={k} style={styles.chip}><Text style={styles.chipText}>{k}</Text></View>
         ))}
-        {depth?.extra[key].map((k) => (
+        {depth?.extra[key].filter((k) => !side.keywords.includes(k)).map((k) => (
           <View key={k} style={[styles.chip, styles.chipExtra]}><Text style={styles.chipExtraText}>{k}</Text></View>
         ))}
       </View>
@@ -79,7 +81,7 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontSize: 26, fontWeight: '700', marginTop: 10, textAlign: 'center' },
   sub: { color: colors.muted, marginTop: 4 },
   toggle: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 999, padding: 4, marginTop: 20 },
-  toggleBtn: { paddingHorizontal: 22, paddingVertical: 10, borderRadius: 999 },
+  toggleBtn: { paddingHorizontal: 22, minHeight: 44, justifyContent: 'center', borderRadius: 999 },
   toggleOn: { backgroundColor: colors.saffron },
   toggleText: { color: colors.muted, fontWeight: '600' },
   toggleTextOn: { color: colors.bg },

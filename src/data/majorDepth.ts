@@ -239,7 +239,7 @@ export const MAJOR_DEPTH: Record<string, CardDepth> = {
     },
     geral: {
       n: 'A força de quem age com calma e firmeza. Domar os próprios impulsos com cuidado rende mais do que enfrentá-los na marra.',
-      i: 'Autoconfiança abalada ou impulsos que ganham controle. Lembrar da própria coragem e se tratar com gentileza.',
+      i: 'Autoconfiança abalada ou impulsos que assumem o controle. Lembrar da própria coragem e se tratar com gentileza.',
     },
     amor: {
       n: 'Afeto paciente, capaz de acolher fragilidades e atravessar crises. Intimidade construída com respeito.',
@@ -388,9 +388,9 @@ export const MAJOR_DEPTH: Record<string, CardDepth> = {
       n: 'Morrer e renascer simbolicamente: abandonar velhas versões de si. Ciclos de transformação profunda.',
       i: 'Resistência a se transformar, ou luto não vivido. Permitir-se sentir faz parte da passagem.',
     },
-    simbolos: 'O esqueleto de armadura negra cavalga um cavalo branco, e a bandeira com a rosa branca sugere beleza e pureza no fim. Ninguém escapa: o rei caído, o bispo que reza, a criança e a mulher que o encaram. Ao fundo, o sol nasce entre duas torres, prometendo o recomeço.',
+    simbolos: 'O esqueleto de armadura negra cavalga um cavalo branco, e a bandeira com a rosa branca sugere beleza e pureza no fim. Ninguém escapa: o rei caído, o bispo que reza, a criança que o encara e a mulher que desvia o rosto. Ao fundo, o sol nasce entre duas torres, prometendo o recomeço.',
     reflexao: {
-      n: 'O que já terminou, mas ainda não me despedi?',
+      n: 'O que já terminou, mas de que eu ainda não me despedi?',
       i: 'O que me impede de soltar, e do que eu tenho medo?',
     },
   },
@@ -523,7 +523,7 @@ export const MAJOR_DEPTH: Record<string, CardDepth> = {
       n: 'Mergulho no inconsciente: sonhos, medos e imagens. Região de mistério que ensina pela vivência.',
       i: 'Trazer à luz o que estava oculto. Medos que perdem força ao serem nomeados.',
     },
-    simbolos: 'A lua cheia, com rosto, brilha entre duas torres e ilumina um caminho sinuoso. Um cão e um lobo uivam: o domesticado e o selvagem que existem em nós. Um caranguejo sai da água, o profundo inconsciente vindo à superfície. As gotas douradas no ar lembram energias sutis.',
+    simbolos: 'A lua, com um rosto de perfil, brilha entre duas torres e ilumina um caminho sinuoso. Um cão e um lobo uivam: o domesticado e o selvagem que existem em nós. Um lagostim sai da água, o profundo inconsciente vindo à superfície. As gotas douradas no ar lembram energias sutis.',
     reflexao: {
       n: 'O que eu estou sentindo que ainda não sei explicar?',
       i: 'O que está ficando mais claro agora, e como me sinto com isso?',

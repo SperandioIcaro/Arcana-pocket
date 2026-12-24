@@ -12,7 +12,9 @@ export default function CardImage({ uri, style, reversed }: Props) {
   const [failed, setFailed] = useState(false);
   const progress = useRef(new Animated.Value(reversed ? 1 : 0)).current;
 
+  const first = useRef(true);
   useEffect(() => {
+    if (first.current) { first.current = false; return; } // na montagem já está na posição certa
     Animated.timing(progress, {
       toValue: reversed ? 1 : 0,
       duration: 500,
@@ -38,6 +40,7 @@ export default function CardImage({ uri, style, reversed }: Props) {
       source={typeof uri === 'number' ? uri : { uri }}
       style={[style, { transform }]}
       resizeMode="cover"
+      resizeMethod="resize"
       onError={() => setFailed(true)}
     />
   );
